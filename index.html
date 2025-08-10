@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Essen Spiel - Deutsch A1</title>
+    <style>
+      body {
+        font-family: Arial;
+        text-align: center;
+      }
+      #top-images img {
+        width: 100px;
+        margin: 10px;
+        cursor: pointer;
+      }
+      #plate {
+        width: 300px;
+        height: 150px;
+        border: 2px solid #ccc;
+        margin: 20px auto;
+      }
+      #sentence {
+        font-size: 20px;
+        margin: 15px;
+        color: #2c3e50;
+      }
+      button {
+        padding: 10px 20px;
+        font-size: 16px;
+      }
+      .food-item {
+        width: 80px;
+        margin: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Essen Spiel</h1>
+
+    <div id="start-screen">
+      <button onclick="startGame()">START</button>
+    </div>
+
+    <div id="game-screen" style="display: none">
+      <div id="sentence"></div>
+      <div id="top-images"></div>
+      <div id="plate"></div>
+      <button onclick="checkAnswer()">Prüfen</button>
+    </div>
+
+    <div id="reverse-game" style="display: none">
+      <h2>Was möchtest du essen?</h2>
+      <div id="plate-reverse"></div>
+      <input type="text" id="answer-input" placeholder="Ich möchte..." />
+      <button onclick="checkTextAnswer()">Prüfen</button>
+    </div>
+
+    <script>
+      const foods = {
+        apfel: "🍎",
+        schinken: "🍖",
+        brot: "🍞",
+        käse: "🧀",
+        banana: "🍌",
+        orange: "🍊",
+        milch: "🥛",
+        ei: "🍳",
+      };
+
+      let currentTask = [];
+      let plateItems = [];
+
+      function startGame() {
+        document.getElementById("start-screen").style.display = "none";
+        document.getElementById("game-screen").style.display = "block";
+        newTask();
+      }
+
+      function newTask() {
+        // Выбираем 2-3 случайных продукта
+        const keys = Object.keys(foods);
+        currentTask = [];
+        for (let i = 0; i < 2; i++) {
+          const randomKey = keys[Math.floor(Math.random() * keys.length)];
+          if (!currentTask.includes(randomKey)) {
+            currentTask.push(randomKey);
+          }
+        }
+
+        // Показываем задание
+        const sentence = `Ich möchte ${currentTask.join(" und ")} essen.`;
+        document.getElementById("sentence").textContent = sentence;
+
+        // Показываем картинки продуктов
+        const topImages = document.getElementById("top-images");
+        topImages.innerHTML = "";
+        for (const [key, emoji] of Object.entries(foods)) {
+          const img = document.createElement("span");
+          img.textContent = emoji;
+          img.className = "food-item";
+          img.onclick = function () {
+            addToPlate(key, emoji);
+          };
+          topImages.appendChild(img);
+        }
+
+        // Очищаем тарелку
+        document.getElementById("plate").innerHTML = "";
+        plateItems = [];
+      }
+
+      function addToPlate(key, emoji) {
+        if (plateItems.includes(key)) return;
+
+        plateItems.push(key);
+        const plate = document.getElementById("plate");
+        const item = document.createElement("span");
+        item.textContent = emoji;
+        item.className = "food-item";
+        plate.appendChild(item);
+      }
+
+      function checkAnswer() {
+        const correct =
+          currentTask.every((item) => plateItems.includes(item)) &&
+          plateItems.every((item) => currentTask.includes(item));
+
+        if (correct) {
+          alert("Richtig! Gut gemacht!");
+          setTimeout(startReverseGame, 1000);
+        } else {
+          alert("Nicht ganz. Versuch nochmal!");
+        }
+      }
+
+      function startReverseGame() {
+        document.getElementById("game-screen").style.display = "none";
+        document.getElementById("reverse-game").style.display = "block";
+
+        // Выбираем случайные продукты для тарелки
+        const keys = Object.keys(foods);
+        const reverseItems = [];
+        for (let i = 0; i < 2; i++) {
+          const randomKey = keys[Math.floor(Math.random() * keys.length)];
+          if (!reverseItems.includes(randomKey)) {
+            reverseItems.push(randomKey);
+          }
+        }
+
+        // Показываем на тарелке
+        const plate = document.getElementById("plate-reverse");
+        plate.innerHTML = "";
+        reverseItems.forEach((item) => {
+          const span = document.createElement("span");
+          span.textContent = foods[item];
+          span.className = "food-item";
+          plate.appendChild(span);
+        });
+
+        // Сохраняем правильный ответ
+        currentTask = reverseItems;
+      }
+
+      function checkTextAnswer() {
+        const answer = document
+          .getElementById("answer-input")
+          .value.toLowerCase();
+        const correctAnswer = `ich möchte ${currentTask.join(" und ")} essen`;
+
+        if (answer === correctAnswer) {
+          alert("Perfekt!");
+        } else {
+          alert(`Fast! Die richtige Antwort ist: "${correctAnswer}"`);
+        }
+
+        // Возвращаем к началу
+        document.getElementById("reverse-game").style.display = "none";
+        document.getElementById("start-screen").style.display = "block";
+        document.getElementById("answer-input").value = "";
+      }
+    </script>
+  </body>
+</html>
